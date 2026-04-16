@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Wordly — an interactive dictionary for language learners" />
+  <title>Wordly — Dictionary</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="index.js" defer></script>
+</head>
+<body>
+
+  <!-- ══════════════ HEADER ══════════════ -->
+  <header class="site-header" role="banner">
+    <div class="header-inner">
+      <div class="logo" aria-label="Wordly home">
+        <span class="logo-w">W</span>ordly
+      </div>
+      <nav class="header-nav" aria-label="Main navigation">
+        <button class="nav-btn active" data-view="search" aria-current="page">Search</button>
+        <button class="nav-btn" data-view="saved" aria-label="View saved words">
+          Saved <span class="saved-count" id="savedCount" aria-live="polite">0</span>
+        </button>
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle light/dark theme" title="Toggle theme">
+          <span class="theme-icon">◑</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ══════════════ MAIN ══════════════ -->
+  <main class="main-content" role="main">
+
+    <!-- ── SEARCH VIEW ── -->
+    <section class="view active" id="view-search" aria-label="Dictionary search">
+
+      <!-- Hero -->
+      <div class="hero">
+        <p class="hero-eyebrow">Free Dictionary</p>
+        <h1 class="hero-title">
+          Find any<br /><em>word.</em>
+        </h1>
+        <p class="hero-sub">Definitions, pronunciation, synonyms, and examples — all in one place.</p>
+      </div>
+
+      <!-- Search form -->
+      <form class="search-form" id="searchForm" role="search" aria-label="Word search">
+        <div class="search-wrap">
+          <label for="searchInput" class="sr-only">Enter a word to search</label>
+          <input
+            class="search-input"
+            type="text"
+            id="searchInput"
+            name="word"
+            placeholder="Search a word…"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            aria-required="true"
+            aria-label="Word to look up"
+            maxlength="60"
+          />
+          <button class="search-btn" type="submit" aria-label="Search">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M14 14l3.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+        <div class="search-suggestions" aria-label="Try searching for">
+          <span class="suggestions-label">Try:</span>
+          <button class="suggestion-chip" type="button" data-word="ephemeral">ephemeral</button>
+          <button class="suggestion-chip" type="button" data-word="serendipity">serendipity</button>
+          <button class="suggestion-chip" type="button" data-word="ubiquitous">ubiquitous</button>
+          <button class="suggestion-chip" type="button" data-word="melancholy">melancholy</button>
+        </div>
+      </form>
+
+      <!-- Loading state -->
+      <div class="loading-state" id="loadingState" aria-live="polite" aria-label="Loading" hidden>
+        <div class="loader-dots" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <p>Looking up the word…</p>
+      </div>
+
+      <!-- Error state -->
+      <div class="error-state" id="errorState" role="alert" aria-live="assertive" hidden>
+        <div class="error-icon" aria-hidden="true">✕</div>
+        <h2 class="error-title" id="errorTitle">Word not found</h2>
+        <p class="error-msg" id="errorMsg">Check the spelling and try again.</p>
+        <button class="btn-secondary" id="clearError">Try another word</button>
+      </div>
+
+      <!-- Results -->
+      <article class="results" id="results" aria-live="polite" aria-label="Word results" hidden>
+
+        <!-- Word header -->
+        <header class="word-header">
+          <div class="word-main">
+            <h2 class="word-title" id="wordTitle"></h2>
+            <p class="word-phonetic" id="wordPhonetic"></p>
+          </div>
+          <div class="word-actions">
+            <button class="audio-btn" id="audioBtn" aria-label="Play pronunciation" hidden>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <polygon points="5,3 19,12 5,21" fill="currentColor"/>
+              </svg>
+              Listen
+            </button>
+            <button class="save-btn" id="saveBtn" aria-label="Save word to favorites">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+              </svg>
+              <span id="saveBtnLabel">Save</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Meanings -->
+        <div class="meanings-list" id="meaningsList" aria-label="Word meanings"></div>
+
+        <!-- Synonyms -->
+        <section class="synonyms-section" id="synonymsSection" aria-label="Synonyms" hidden>
+          <h3 class="section-label">Synonyms</h3>
+          <div class="synonyms-chips" id="synonymsChips"></div>
+        </section>
+
+        <!-- Source -->
+        <footer class="results-footer" id="resultsFooter" aria-label="Source information" hidden>
+          <span class="source-label">Source:</span>
+          <a class="source-link" id="sourceLink" href="#" target="_blank" rel="noopener noreferrer"></a>
+        </footer>
+
+      </article>
+    </section>
+
+    <!-- ── SAVED WORDS VIEW ── -->
+    <section class="view" id="view-saved" aria-label="Saved words" hidden>
+      <div class="saved-header">
+        <h2 class="saved-title">Saved words</h2>
+        <button class="btn-danger" id="clearAllBtn" aria-label="Clear all saved words" hidden>Clear all</button>
+      </div>
+      <div class="saved-empty" id="savedEmpty" aria-live="polite">
+        <div class="empty-icon" aria-hidden="true">📖</div>
+        <p>No saved words yet.</p>
+        <p class="empty-sub">Search for a word and tap <strong>Save</strong> to build your list.</p>
+      </div>
+      <ul class="saved-list" id="savedList" aria-label="Saved words list"></ul>
+    </section>
+
+  </main>
+
+  <!-- ══════════════ AUDIO (hidden) ══════════════ -->
+  <audio id="audioPlayer" aria-hidden="true"></audio>
+
+  <!-- ══════════════ TOAST ══════════════ -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
